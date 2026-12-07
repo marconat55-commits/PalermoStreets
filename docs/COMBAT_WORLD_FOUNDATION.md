@@ -10,6 +10,7 @@
 - At close range `J` acquires a grabbable enemy. During the hold, `J` performs the grab strike and `K` performs the knockdown throw. Walking alone never starts a grab, and an unused hold releases automatically.
 - The sprite elevation is independent from the actor's world-space feet. Shadows, depth sorting and ground collision therefore remain anchored while jumping.
 - Knockdown finishers now launch actors on a readable vertical arc, reduce the ground shadow while airborne and emit a dust/shake landing accent.
+- A grabbed enemy thrown with K can now strike other enemies along its airborne path. The collision follows its feet in world space, handles movement between frames, and can hit each enemy only once per throw.
 - Marco cycles through four character-specific idle gags after sustained inactivity; the controller discovers `idle_variant_N` clips from each future protagonist's animation bank.
 
 ## Locked gameplay rules

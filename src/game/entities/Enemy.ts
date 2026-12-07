@@ -63,6 +63,7 @@ export class Enemy extends Actor {
   engageSide: -1 | 1 | null = null;
   spawnElapsed = 0;
   grabbedBy: Actor | null = null;
+  thrownBodyHits: Set<number> | null = null;
   dodgeCooldown = 0;
   private spawnEntryTargetX: number | null = null;
   private attackSequence = 0;

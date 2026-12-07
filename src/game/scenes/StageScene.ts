@@ -13,6 +13,7 @@ import { preventCrossings, resolveEnemyAttack, resolvePlayerAttack, separateActo
 import { cameraTargetForPlayer, resolveCameraBounds, smoothCamera, type HorizontalCameraBounds } from '../stage/camera';
 import { resolveArcadeAction, resolveGrabAction } from '../input/arcadeControls';
 import { SPIN_SPECIAL } from '../combat/attacks';
+import { thrownBodyCrosses } from '../combat/throwCollision';
 import { resolveWalkBand, sampleWalkBand } from '../stage/walkBand';
 import { StageAmbientLayer } from '../stage/StageAmbientLayer';
 import { collectAmbientAssets } from '../stage/ambientAssets';
@@ -1039,6 +1040,30 @@ export class StageScene implements Scene {
     const supportRank = new Map(supporters.map((enemy, index) => [enemy.actorId, index]));
     const attackBefore = new Map(this.enemies.map((enemy) => [enemy.actorId, enemy.state === 'attack']));
     for (const enemy of this.enemies) enemy.update(dt, this.player, this.enemies, enemy === activeAttacker, supportRank.get(enemy.actorId) ?? 0);
+    for (const thrown of this.enemies) {
+      const hits = thrown.thrownBodyHits;
+      if (!hits) continue;
+      if (thrown.elevation <= 0 || !['knockdown', 'dead'].includes(thrown.state)) {
+        thrown.thrownBodyHits = null;
+        continue;
+      }
+      const from = previous.get(thrown.actorId) ?? thrown.position;
+      for (const target of this.enemies) {
+        if (target === thrown || target.dead || hits.has(target.actorId)) continue;
+        if (!thrownBodyCrosses(from, thrown.position, target.position, thrown.elevation)) continue;
+        const direction = Math.sign(thrown.velocity.x) || this.player.facing;
+        const result = target.receiveHit(12, { x: direction * 360, y: 0 }, true, 370);
+        if (!result.accepted) continue;
+        hits.add(target.actorId);
+        this.player.registerHit(target.actorId, 12);
+        this.effects.hitSpark({ x: target.position.x, y: target.visualTop() + 70 }, true);
+        this.effects.damageText({ x: target.position.x, y: target.visualTop() + 50 }, 12, true);
+        this.hitStop = Math.max(this.hitStop, 0.075);
+        this.screenShake = Math.max(this.screenShake, 7);
+        this.triggerImpactFlash(true);
+        this.impactAudio.play('throw');
+      }
+    }
     if (this.enemies.some((enemy) => attackBefore.get(enemy.actorId) && enemy.state !== 'attack')) this.enemyAttackLock = Math.max(this.enemyAttackLock, 0.40);
 
     for (const actor of [this.player, ...this.enemies]) {

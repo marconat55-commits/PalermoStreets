@@ -29,10 +29,11 @@ export function resolvePlayerAttack(player: Player, enemies: Enemy[]): CombatEve
     if (player.attackHits.has(enemy.actorId)) continue;
     if (!rectsIntersect(box, enemy.hurtbox)) continue;
     let result: HitResult;
+    const thrownTarget = enemy === player.grabbedTarget && attack === THROW;
     if (enemy === player.grabbedTarget && attack === GRAB_STRIKE) {
       result = enemy.receiveGrabHit(attack.damage);
     } else {
-      if (enemy === player.grabbedTarget && attack === THROW) player.releaseGrab();
+      if (thrownTarget) player.releaseGrab();
       const knockbackDirection = attack === SPIN_SPECIAL
         ? (enemy.position.x >= player.position.x ? 1 : -1)
         : player.facing;
@@ -42,6 +43,7 @@ export function resolvePlayerAttack(player: Player, enemies: Enemy[]): CombatEve
         attack.knockdown ?? false,
         attack.launchVelocity ?? 0,
       );
+      if (result.accepted && thrownTarget) enemy.thrownBodyHits = new Set([enemy.actorId]);
     }
     if (!result.accepted) continue;
     player.registerHit(enemy.actorId, attack.damage);

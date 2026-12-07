@@ -39,6 +39,48 @@ export class EffectsLayer {
     this.effects.push({ root: g, life, total: life });
   }
 
+  impactStreak(position: Vec2, facing: -1 | 1, heavy: boolean): void {
+    const streak = new Graphics();
+    const reach = heavy ? 92 : 62;
+    streak.moveTo(-facing * reach, -21)
+      .lineTo(facing * 12, -6)
+      .lineTo(-facing * reach * 0.65, -2)
+      .closePath()
+      .fill({ color: 0x47d6df, alpha: 0.86 });
+    streak.moveTo(-facing * reach * 0.76, 11)
+      .lineTo(facing * 21, 7)
+      .lineTo(-facing * reach * 0.55, 22)
+      .closePath()
+      .fill({ color: 0xffc044, alpha: 0.84 });
+    if (heavy) {
+      streak.moveTo(-facing * 40, -36)
+        .lineTo(facing * 45, -14)
+        .lineTo(-facing * 15, -20)
+        .closePath()
+        .fill({ color: 0xffec94, alpha: 0.72 });
+    }
+    streak.position.set(position.x, position.y);
+    this.root.addChild(streak);
+    this.effects.push({ root: streak, life: heavy ? 0.24 : 0.17, total: heavy ? 0.24 : 0.17 });
+  }
+
+  footstep(position: Vec2, facing: -1 | 1, running: boolean, heavy: boolean): void {
+    const step = new Graphics();
+    const width = running ? 31 : heavy ? 25 : 20;
+    step.ellipse(0, 0, width, running ? 6 : 4)
+      .fill({ color: 0xe6c79c, alpha: running ? 0.34 : 0.22 });
+    step.moveTo(-facing * width * 1.65, -2)
+      .lineTo(-facing * width * 0.4, -2)
+      .stroke({ color: 0xffdca9, width: running ? 3 : 2, alpha: running ? 0.58 : 0.36 });
+    for (let i = 0; i < (running ? 3 : 2); i += 1) {
+      step.circle(-facing * (9 + i * 12), -5 - (i % 2) * 5, running ? 4 : 3)
+        .fill({ color: 0xeed8b2, alpha: 0.52 });
+    }
+    step.position.set(position.x, position.y - 2);
+    this.root.addChild(step);
+    this.effects.push({ root: step, life: running ? 0.19 : 0.15, total: running ? 0.19 : 0.15, vx: -facing * 18, vy: -11 });
+  }
+
   damageText(position: Vec2, damage: number, heavy: boolean): void {
     const text = new Text({ text: `${damage}`, style: this.damageStyle });
     text.anchor.set(0.5);

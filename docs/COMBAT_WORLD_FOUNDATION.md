@@ -7,6 +7,7 @@
 - `K` starts a jump; `J` while airborne starts the aerial kick.
 - `J+K` starts the advancing fire special with temporary invulnerability.
 - A second direction tap inside 260 ms starts the run cycle horizontally, vertically or diagonally.
+- Side-facing walk and run now mark the planted frames with small ground steps; Marco's successful punches add a directional cyan and amber streak to the existing impact spark.
 - Releasing all movement after a run plays a dedicated four-frame brake before returning to idle.
 - At close range `J` acquires a grabbable enemy. During the hold, `J` performs the grab strike and `K` performs the knockdown throw. Walking alone never starts a grab, and an unused hold releases automatically.
 - After a light hit, holding forward can grab that same enemy during its brief hit recovery once hit invulnerability ends. This assist remains limited to the struck target and the short combo window.

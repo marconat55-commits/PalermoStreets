@@ -24,6 +24,7 @@ import { loadStageItems } from '../data/loadData';
 import { collectModuleItemAssets, collectModulePrimaryItemAssets, selectDropItem } from '../stage/moduleItems';
 import { WorldObject } from '../objects/WorldObject';
 import { ImpactAudio, playerImpactCue } from '../audio/ImpactAudio';
+import { crossedFootContact } from '../animation/footsteps';
 
 import { isPickupKind, itemWithinRange, resolveItemInteraction } from '../objects/itemRules';
 import { rectsIntersect } from '../../utils/math';
@@ -893,6 +894,15 @@ export class StageScene implements Scene {
     this.paused = true;
   }
 
+  private emitFootstep(actor: Player | Enemy, clipBefore: string, frameBefore: number, positionBefore: Vec2): void {
+    if (!['walk', 'run'].includes(actor.state) || actor.elevation > 0) return;
+    if (Math.hypot(actor.position.x - positionBefore.x, actor.position.y - positionBefore.y) < 0.5) return;
+    if (!crossedFootContact(
+      clipBefore, frameBefore, actor.animator.name, actor.animator.frameIndex, actor.animator.clip.frames.length,
+    )) return;
+    this.effects.footstep(actor.position, actor.facing, actor.state === 'run', actor.visualScale > 1.02);
+  }
+
   update(dt: number, input: Input): void {
     if (input.wasPressed('KeyP')) this.paused = !this.paused;
     if (input.wasPressed('F3')) this.debugDraw = !this.debugDraw;
@@ -977,11 +987,17 @@ export class StageScene implements Scene {
 
     this.enemyAttackLock = Math.max(0, this.enemyAttackLock - dt);
     const previous = new Map<number, Vec2>();
-    for (const actor of [this.player, ...this.enemies]) previous.set(actor.actorId, { ...actor.position });
+    const gaitBefore = new Map<number, { clip: string; frame: number }>();
+    for (const actor of [this.player, ...this.enemies]) {
+      previous.set(actor.actorId, { ...actor.position });
+      gaitBefore.set(actor.actorId, { clip: actor.animator.name, frame: actor.animator.frameIndex });
+    }
 
     const liveBefore = this.enemies.filter((enemy) => !enemy.dead && enemy.state !== 'spawn');
     const combatReady = liveBefore.filter((enemy) => !['hit', 'knockdown', 'getup', 'grabbed'].includes(enemy.state));
     this.player.update(dt, input, this.entryLock <= 0);
+    const playerGait = gaitBefore.get(this.player.actorId)!;
+    this.emitFootstep(this.player, playerGait.clip, playerGait.frame, previous.get(this.player.actorId)!);
     this.enforceEncounterBounds();
     if (this.heldObject) {
       const useProgress = this.meleeSwingTimer > 0
@@ -1041,7 +1057,11 @@ export class StageScene implements Scene {
     const supporters = liveBefore.filter((enemy) => enemy !== activeAttacker).sort((a, b) => a.actorId - b.actorId);
     const supportRank = new Map(supporters.map((enemy, index) => [enemy.actorId, index]));
     const attackBefore = new Map(this.enemies.map((enemy) => [enemy.actorId, enemy.state === 'attack']));
-    for (const enemy of this.enemies) enemy.update(dt, this.player, this.enemies, enemy === activeAttacker, supportRank.get(enemy.actorId) ?? 0);
+    for (const enemy of this.enemies) {
+      enemy.update(dt, this.player, this.enemies, enemy === activeAttacker, supportRank.get(enemy.actorId) ?? 0);
+      const gait = gaitBefore.get(enemy.actorId)!;
+      this.emitFootstep(enemy, gait.clip, gait.frame, previous.get(enemy.actorId)!);
+    }
     for (const thrown of this.enemies) {
       const hits = thrown.thrownBodyHits;
       if (!hits) continue;
@@ -1085,6 +1105,7 @@ export class StageScene implements Scene {
       this.hitStop = Math.max(this.hitStop, event.hitStop);
       this.screenShake = Math.max(this.screenShake, event.shake);
       this.effects.hitSpark(event.position, event.heavy);
+      this.effects.impactStreak(event.position, this.player.facing, event.heavy);
       this.effects.damageText(event.position, event.damage, event.heavy);
       this.triggerImpactFlash(event.heavy);
       this.impactAudio.play(playerImpactCue(this.player.currentAttack?.name, event.heavy || event.targetKilled));

@@ -84,7 +84,7 @@ export class TitleScene implements Scene {
     this.promptPlate.moveTo(402, 522).lineTo(420, 508).lineTo(879, 508).lineTo(862, 596).lineTo(405, 596).closePath()
       .stroke({ color: 0xffa312, width: 4 });
     this.root.addChild(this.promptPlate);
-    this.prompt = centeredText('PREMI INVIO', new TextStyle({
+    this.prompt = centeredText('INVIO / CONFERMA', new TextStyle({
       fontFamily: DISPLAY_FONT, fontSize: 48, fontWeight: '900', fontStyle: 'italic', fill: 0xffc22b,
       stroke: { color: 0x641000, width: 6 }, letterSpacing: 5,
     }), 640, 553);

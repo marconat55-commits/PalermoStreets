@@ -886,6 +886,10 @@ export class StageScene implements Scene {
     return started;
   }
 
+  pause(): void {
+    this.paused = true;
+  }
+
   update(dt: number, input: Input): void {
     if (input.wasPressed('KeyP')) this.paused = !this.paused;
     if (input.wasPressed('F3')) this.debugDraw = !this.debugDraw;
@@ -1210,8 +1214,8 @@ export class StageScene implements Scene {
     this.overlay.clear();
     this.overlayTitle.visible = false;
     this.overlaySubtitle.visible = false;
-    if (this.paused) this.showCenterOverlay('PAUSA', 'PREMI P PER CONTINUARE');
-    else if (this.player.dead) this.showCenterOverlay(`${this.catalog.getProfile(this.playerId).display_name} È A TERRA`, 'PREMI R — RIPARTI DAL CHECKPOINT');
+    if (this.paused) this.showCenterOverlay('PAUSA', 'P / PAUSA — CONTINUA');
+    else if (this.player.dead) this.showCenterOverlay(`${this.catalog.getProfile(this.playerId).display_name} È A TERRA`, 'R / RIPROVA — RIPARTI DAL CHECKPOINT');
     else if (this.stageComplete) this.showCenterOverlay(`${this.currentModule.id} COMPLETATO`, 'DEMO ZEN — ALTRI MODULI IN LAVORAZIONE');
 
     this.fade.clear();

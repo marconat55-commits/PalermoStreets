@@ -1,6 +1,7 @@
 import { Application, Assets, Texture } from 'pixi.js';
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from './config';
 import { Input } from './input/Input';
+import { TouchControls } from './input/TouchControls';
 import { getStageEntry, loadCharacterFrameMeta, loadCharacterIndex, loadCharacterProfile, loadRuntimeManifest, loadStage, loadStageItems } from './data/loadData';
 import { AssetCatalog } from './assets/AssetCatalog';
 import { TitleScene } from './scenes/TitleScene';
@@ -20,6 +21,7 @@ export class Game {
   constructor(enemyPilot = false) { this.enemyPilot = enemyPilot; }
   readonly app = new Application();
   readonly input = new Input();
+  private touchControls: TouchControls | null = null;
   private scene: Scene | null = null;
   private titleScene: TitleScene | null = null;
   private characterSelectScene: CharacterSelectScene | null = null;
@@ -61,9 +63,16 @@ export class Game {
       preference: 'webgl',
     });
     host.appendChild(this.app.canvas);
+    this.touchControls = new TouchControls(this.input, () => this.resizeCanvas());
     this.app.stage.sortableChildren = true;
     this.resizeCanvas();
     window.addEventListener('resize', () => this.resizeCanvas());
+    window.addEventListener('blur', () => {
+      if (this.scene instanceof StageScene) this.scene.pause();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && this.scene instanceof StageScene) this.scene.pause();
+    });
 
     const [runtime, index, titleBackground] = await Promise.all([
       loadRuntimeManifest(),
@@ -114,6 +123,7 @@ export class Game {
   }
 
   private update(dt: number): void {
+    this.touchControls?.setMode(this.scene instanceof StageScene ? 'game' : 'menu');
     if (this.input.wasPressed('F11')) void this.toggleFullscreen();
     if (this.input.wasPressed('Escape')) {
       if (this.titleScene) {
@@ -375,14 +385,17 @@ export class Game {
 
   private resizeCanvas(): void {
     const ratio = LOGICAL_WIDTH / LOGICAL_HEIGHT;
-    let width = window.innerWidth;
+    const top = this.touchControls?.topInset ?? 0;
+    const availableHeight = Math.max(100, window.innerHeight - top - (this.touchControls?.bottomInset ?? 0));
+    let width = window.innerWidth - (this.touchControls?.sideInset ?? 0);
     let height = width / ratio;
-    if (height > window.innerHeight) {
-      height = window.innerHeight;
+    if (height > availableHeight) {
+      height = availableHeight;
       width = height * ratio;
     }
     this.app.canvas.style.width = `${Math.floor(width)}px`;
     this.app.canvas.style.height = `${Math.floor(height)}px`;
+    this.app.canvas.style.top = `${top + availableHeight / 2}px`;
   }
 
   private async toggleFullscreen(): Promise<void> {

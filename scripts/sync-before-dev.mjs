@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const branch = 'crowdfunding-rebuild';
+const branch = 'final-fight-rebuild';
 
 function git(args, timeout = 15000) {
   return spawnSync('git', args, {

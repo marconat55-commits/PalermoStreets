@@ -1,5 +1,13 @@
 # Palermo Streets — PixiJS Migration 0.1
 
+## Edizione arcade PC e touch
+
+Questo ramo è `final-fight-rebuild`, derivato dal motore completo PixiJS. Il gioco originale resta sul ramo separato `crowdfunding-rebuild`.
+
+Avvio: `npm.cmd ci`, poi `npm.cmd run dev`. Su PC usa frecce/WASD, J per attaccare, K per saltare e J+K per lo speciale. Su dispositivi touch compaiono leva, A, B e A+B; il pulsante in alto consente di mostrarli anche su PC. Le schermate di selezione si usano con la leva e CONFERMA.
+
+Pausa, riavvio dal checkpoint dopo la sconfitta e ritorno al titolo sono disponibili anche a schermo. [Comandi completi](docs/ARCADE_CONTROLS.md).
+
 Questa cartella è il nuovo progetto **TypeScript + PixiJS v8** derivato dalla build Python/pygame-ce v0.7.8.
 
 L'obiettivo non è infilare Python dentro il browser: il runtime è stato riscritto come progetto web moderno e data-driven, conservando gli asset e le regole di gioco già costruite.
@@ -9,12 +17,12 @@ L'obiettivo non è infilare Python dentro il browser: il runtime è stato riscri
 La copia ufficiale aggiornata è su GitHub:
 
 - repository: `https://github.com/marconat55-commits/PalermoStreets.git`
-- ramo di sviluppo: `crowdfunding-rebuild`
+- ramo di sviluppo: `final-fight-rebuild`
 
 Su un PC nuovo installa **Git** e **Node.js 22 LTS**, poi esegui in PowerShell:
 
 ```powershell
-git clone --branch crowdfunding-rebuild --single-branch https://github.com/marconat55-commits/PalermoStreets.git
+git clone --branch final-fight-rebuild --single-branch https://github.com/marconat55-commits/PalermoStreets.git
 Set-Location PalermoStreets
 npm.cmd ci
 npm.cmd run dev
@@ -24,7 +32,7 @@ Apri quindi `http://localhost:5173/`. Per lavorare con Visual Studio Code, apri 
 
 Lo Stage Editor locale è disponibile durante `npm.cmd run dev`: dalla selezione personaggio premi **E** oppure fai clic su **EDITOR STAGE**. Puoi anche aprirlo direttamente su `http://localhost:5173/tools/stage-editor.html`. Le istruzioni sono in [docs/STAGE_EDITOR.md](docs/STAGE_EDITOR.md).
 
-Per lavorare senza conservare il progetto sul PC, crea un GitHub Codespace sul ramo `crowdfunding-rebuild`: la configurazione inclusa installa le dipendenze, avvia il server e inoltra automaticamente la porta 5173.
+Per lavorare senza conservare il progetto sul PC, crea un GitHub Codespace sul ramo `final-fight-rebuild`: la configurazione inclusa installa le dipendenze, avvia il server e inoltra automaticamente la porta 5173.
 
 La selezione dei moduli M01–M05 compare automaticamente dopo la scelta del personaggio. M05 è un'anteprima della terrazza, ancora in lavorazione. Per velocizzare i test puoi usare:
 

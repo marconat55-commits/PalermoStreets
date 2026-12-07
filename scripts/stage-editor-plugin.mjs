@@ -4,7 +4,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const IMAGE_EXTENSIONS = new Set(['.png', '.webp']);
-const DEVELOPMENT_BRANCH = 'crowdfunding-rebuild';
+const DEVELOPMENT_BRANCH = 'final-fight-rebuild';
 const DEFAULT_STAGE_DOCUMENT_ID = 'stage1_zen';
 const STAGE_DOCUMENTS = [
   {

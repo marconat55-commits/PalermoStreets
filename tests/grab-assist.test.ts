@@ -40,6 +40,19 @@ test('post-hit assist prefers the struck enemy inside its short extended range',
   assert.equal(selected?.actorId, 2);
 });
 
+test('only the struck enemy may be grabbed during hit recovery', () => {
+  const recovering = [
+    { ...enemy(1, 362, 610, false), canBeComboGrabbed: true },
+    { ...enemy(2, 342, 610, false), canBeComboGrabbed: true },
+  ];
+  const selected = selectGrabCandidate(
+    { x: 300, y: 610 }, 1, recovering, COMBO_GRAB_RANGE, 1,
+    (candidate) => candidate.actorId === 1 && candidate.canBeComboGrabbed,
+  );
+  assert.equal(selected?.actorId, 1);
+  assert.equal(selectGrabCandidate({ x: 300, y: 610 }, 1, recovering), null);
+});
+
 test('forward intent follows the current facing direction', () => {
   assert.equal(isForwardHeld(1, false, true), true);
   assert.equal(isForwardHeld(-1, true, false), true);

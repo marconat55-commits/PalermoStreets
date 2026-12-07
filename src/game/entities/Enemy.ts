@@ -139,8 +139,12 @@ export class Enemy extends Actor {
     return !this.dead && this.invulnerable <= 0 && ['idle', 'walk'].includes(this.state);
   }
 
-  beginGrabbed(holder: Actor): boolean {
-    if (!this.canBeGrabbed) return false;
+  get canBeComboGrabbed(): boolean {
+    return this.canBeGrabbed || (!this.dead && this.invulnerable <= 0 && this.state === 'hit');
+  }
+
+  beginGrabbed(holder: Actor, fromCombo = false): boolean {
+    if (!(fromCombo ? this.canBeComboGrabbed : this.canBeGrabbed)) return false;
     this.grabbedBy = holder;
     this.velocity = { x: 0, y: 0 };
     this.currentAttack = null;

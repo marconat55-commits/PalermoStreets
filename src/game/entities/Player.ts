@@ -261,8 +261,8 @@ export class Player extends Actor {
     return this.requestAirKick();
   }
 
-  beginGrab(target: Enemy): boolean {
-    if (!this.canStartGrab || !target.beginGrabbed(this)) return false;
+  beginGrab(target: Enemy, fromCombo = false): boolean {
+    if (!this.canStartGrab || !target.beginGrabbed(this, fromCombo)) return false;
     this.grabbedTarget = target;
     const direction = this.facing;
     this.clearRun();

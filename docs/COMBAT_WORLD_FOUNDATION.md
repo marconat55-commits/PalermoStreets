@@ -9,6 +9,8 @@
 - A second direction tap inside 260 ms starts the run cycle horizontally, vertically or diagonally.
 - Releasing all movement after a run plays a dedicated four-frame brake before returning to idle.
 - At close range `J` acquires a grabbable enemy. During the hold, `J` performs the grab strike and `K` performs the knockdown throw. Walking alone never starts a grab, and an unused hold releases automatically.
+- After a light hit, holding forward can grab that same enemy during its brief hit recovery once hit invulnerability ends. This assist remains limited to the struck target and the short combo window.
+- Enemy attack preparation highlights the attack lane on the ground using the move's actual range. A held enemy cannot take the active attacker slot while another enemy is free to engage.
 - The sprite elevation is independent from the actor's world-space feet. Shadows, depth sorting and ground collision therefore remain anchored while jumping.
 - Knockdown finishers now launch actors on a readable vertical arc, reduce the ground shadow while airborne and emit a dust/shake landing accent.
 - A grabbed enemy thrown with K can now strike other enemies along its airborne path. The collision follows its feet in world space, handles movement between frames, and can hit each enemy only once per throw.

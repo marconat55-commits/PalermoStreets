@@ -878,8 +878,10 @@ export class StageScene implements Scene {
       this.enemies,
       comboAssist ? COMBO_GRAB_RANGE : undefined,
       preferredActorId,
+      (enemy) => comboAssist && enemy.actorId === preferredActorId
+        ? enemy.canBeComboGrabbed : enemy.canBeGrabbed,
     );
-    const started = target ? this.player.beginGrab(target) : false;
+    const started = target ? this.player.beginGrab(target, comboAssist && target.actorId === preferredActorId) : false;
     if (started) {
       this.comboGrabTargetId = null;
       this.comboGrabTimer = 0;
@@ -978,7 +980,7 @@ export class StageScene implements Scene {
     for (const actor of [this.player, ...this.enemies]) previous.set(actor.actorId, { ...actor.position });
 
     const liveBefore = this.enemies.filter((enemy) => !enemy.dead && enemy.state !== 'spawn');
-    const combatReady = liveBefore.filter((enemy) => !['hit', 'knockdown', 'getup'].includes(enemy.state));
+    const combatReady = liveBefore.filter((enemy) => !['hit', 'knockdown', 'getup', 'grabbed'].includes(enemy.state));
     this.player.update(dt, input, this.entryLock <= 0);
     this.enforceEncounterBounds();
     if (this.heldObject) {
@@ -1188,6 +1190,14 @@ export class StageScene implements Scene {
     for (const enemy of this.enemies) {
       const ratio = enemy.attackWarningRatio;
       if (ratio <= 0 || enemy.dead) continue;
+      const attack = enemy.currentAttack;
+      if (attack) {
+        const left = enemy.facing > 0 ? enemy.position.x : enemy.position.x - attack.rangeX;
+        const width = attack.rangeX;
+        this.warningGraphics.roundRect(left, enemy.position.y - 47, width, 54, 18)
+          .fill({ color: enemy.isBoss ? 0xf04a31 : 0xf0af32, alpha: 0.12 + ratio * 0.16 })
+          .stroke({ color: 0xffd35d, width: 2, alpha: 0.32 + ratio * 0.55 });
+      }
       const cx = enemy.position.x + (enemy.isBoss ? 58 : 46);
       const cy = enemy.visualTop() - 20;
       const radius = 13 + ratio * 6;

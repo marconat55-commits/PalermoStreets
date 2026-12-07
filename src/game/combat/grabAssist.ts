@@ -20,9 +20,10 @@ export function selectGrabCandidate<T extends GrabCandidate>(
   candidates: readonly T[],
   range: Readonly<{ x: number; y: number }> = DIRECT_GRAB_RANGE,
   preferredActorId?: number | null,
+  canGrab: (enemy: T) => boolean = (enemy) => enemy.canBeGrabbed,
 ): T | null {
   return candidates
-    .filter((enemy) => enemy.canBeGrabbed)
+    .filter(canGrab)
     .filter((enemy) => Math.abs(enemy.position.x - playerPosition.x) <= range.x)
     .filter((enemy) => Math.abs(enemy.position.y - playerPosition.y) <= range.y)
     .filter((enemy) => (enemy.position.x - playerPosition.x) * facing >= -18)

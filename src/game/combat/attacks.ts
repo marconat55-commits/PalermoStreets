@@ -16,9 +16,9 @@ export const COMBO_ELBOW: AttackData = {
 /** Backward-compatible export retained for older tooling. */
 export const COMBO_KICK = COMBO_ELBOW;
 export const COMBO_FINISHER: AttackData = {
-  name: 'combo_finisher', damage: 29, startup: 0.14, active: 0.14, recovery: 0.27,
+  name: 'combo_finisher', damage: 29, startup: 0.14, active: 0.14, recovery: 0.21,
   rangeX: 152, rangeY: 70, knockbackX: 560, knockbackY: 0, furyGain: 14, hitStop: 0.098, shake: 12,
-  knockdown: true, launchVelocity: 460,
+  knockdown: true, multiHit: true, launchVelocity: 460,
 };
 export const RUN_ATTACK: AttackData = {
   name: 'run_attack', animation: 'combo_finisher', damage: 30, startup: 0.10, active: 0.15, recovery: 0.26,

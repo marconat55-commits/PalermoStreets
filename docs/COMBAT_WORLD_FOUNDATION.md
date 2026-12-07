@@ -3,6 +3,7 @@
 ## Active in this build
 
 - Marco has a four-hit `J` arcade combo with a knockdown finisher.
+- The combo finisher now sweeps every enemy inside its strike box and recovers sooner, making crowd control available through the normal attack button.
 - `K` starts a jump; `J` while airborne starts the aerial kick.
 - `J+K` starts the advancing fire special with temporary invulnerability.
 - A second direction tap inside 260 ms starts the run cycle horizontally, vertically or diagonally.

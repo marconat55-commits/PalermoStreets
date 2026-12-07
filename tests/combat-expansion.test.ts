@@ -30,6 +30,7 @@ test('Marco arcade combo has four ordered, visually distinct beats', () => {
   assert.equal(COMBO_KICK, COMBO_ELBOW);
   assert.equal(COMBO_KICK.knockdown, undefined);
   assert.equal(COMBO_FINISHER.knockdown, true);
+  assert.equal(COMBO_FINISHER.multiHit, true);
 });
 
 test('Marco kick combo has two setup hits and a distinct launch finisher', () => {
@@ -67,9 +68,9 @@ test('grab strike keeps the target standing while throw knocks down', () => {
   assert.ok(THROW.damage > GRAB_STRIKE.damage);
 });
 
-test('a single-hit attack cannot retarget on a later active frame', () => {
+test('crowd finisher can hit multiple foes while an ordinary throw cannot retarget', () => {
   assert.equal(canAcquireAttackTarget(COMBO_FINISHER, 0), true);
-  assert.equal(canAcquireAttackTarget(COMBO_FINISHER, 1), false);
+  assert.equal(canAcquireAttackTarget(COMBO_FINISHER, 1), true);
   assert.equal(canAcquireAttackTarget(THROW, 1), false);
   assert.equal(canAcquireAttackTarget({ ...THROW, multiHit: true }, 2), true);
 });
